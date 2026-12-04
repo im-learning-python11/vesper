@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Vesper
+GenericName=Personal Workspace
+Comment=A self-contained desktop experience in an application window
+Exec=vesper
+Terminal=false
+Categories=Utility;Office;
+StartupNotify=true

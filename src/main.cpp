@@ -7,6 +7,7 @@
 #include <QStandardPaths>
 #include <QStringList>
 #include <QTextStream>
+#include <QUrl>
 #include <QObject>
 
 class VesperBridge final : public QObject {

@@ -6,16 +6,18 @@ Vesper is not an ISO, a separate bootable operating system, a virtual machine, o
 
 ## Current status
 
-**Early application prototype — build and runtime testing required.**
+**Early application prototype — CI build verification is in progress; local runtime testing is still required.**
 
 The Qt 6 / Qt Quick application currently includes:
 - A resizable application window (it does not take over your desktop session)
 - A dark blue-grey workspace, top panel, clock and dock
 - A searchable launcher for built-in Vesper apps
 - Draggable and resizable in-app windows
-- A Vesper Files foundation with its own Documents, Downloads and Pictures folders
+- A built-in file manager for browsing Vesper's private folders, creating folders, renaming items and deleting files or empty folders
+- A Vesper data directory with its own Documents, Downloads and Pictures folders
 - A Notes app that saves to Vesper's private application data directory
-- Basic appearance settings and an About screen
+- Appearance settings whose accent colour is saved and restored between launches
+- An About screen
 
 Built-in Vesper apps run inside Vesper's window. They are not separate host desktop applications. Vesper's data is stored under the platform's standard per-user application-data location.
 

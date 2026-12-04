@@ -29,3 +29,13 @@ jobs:
 
       - name: Build
         run: cmake --build build --parallel 2
+
+      - name: Smoke test application startup
+        run: |
+          set +e
+          QT_QPA_PLATFORM=offscreen timeout --signal=TERM 5s ./build/vesper
+          status=$?
+          if [ "$status" -ne 124 ]; then
+            echo "Vesper did not remain running during the startup smoke test (exit: $status)."
+            exit 1
+          fi

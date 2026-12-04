@@ -1,9 +1,11 @@
+#include <QDesktopServices>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QStringList>
+#include <QUrl>
 #include <QObject>
 #include <QDebug>
 
@@ -14,35 +16,45 @@ public:
     using QObject::QObject;
 
     Q_INVOKABLE bool launchApp(const QString &id) const {
-        QString program;
-        QStringList args;
+        if (id == QStringLiteral("browser")) {
+            return QDesktopServices::openUrl(QUrl(QStringLiteral("https://duckduckgo.com")));
+        }
 
+        QStringList candidates;
         if (id == QStringLiteral("files")) {
-            program = QStringLiteral("dolphin");
+            candidates = {QStringLiteral("dolphin"), QStringLiteral("thunar"),
+                          QStringLiteral("nautilus"), QStringLiteral("pcmanfm")};
         } else if (id == QStringLiteral("terminal")) {
-            program = QStringLiteral("konsole");
-        } else if (id == QStringLiteral("browser")) {
-            program = QStringLiteral("xdg-open");
-            args << QStringLiteral("https://www.google.com");
+            candidates = {QStringLiteral("konsole"), QStringLiteral("kitty"),
+                          QStringLiteral("foot"), QStringLiteral("xfce4-terminal"),
+                          QStringLiteral("xterm")};
         } else if (id == QStringLiteral("settings")) {
-            program = QStringLiteral("systemsettings");
+            candidates = {QStringLiteral("systemsettings"),
+                          QStringLiteral("gnome-control-center"),
+                          QStringLiteral("xfce4-settings-manager")};
         } else if (id == QStringLiteral("editor")) {
-            program = QStringLiteral("codium");
+            candidates = {QStringLiteral("codium"), QStringLiteral("code"),
+                          QStringLiteral("kate"), QStringLiteral("kwrite"),
+                          QStringLiteral("mousepad")};
         } else {
             qWarning() << "Unknown Vesper app id:" << id;
             return false;
         }
 
-        const QString executable = QStandardPaths::findExecutable(program);
-        if (executable.isEmpty()) {
-            qWarning() << "Application is not installed:" << program;
-            return false;
+        for (const QString &candidate : candidates) {
+            const QString executable = QStandardPaths::findExecutable(candidate);
+            if (executable.isEmpty())
+                continue;
+
+            if (QProcess::startDetached(executable, {}))
+                return true;
+
+            qWarning() << "Found but could not start:" << executable;
         }
 
-        const bool started = QProcess::startDetached(executable, args);
-        if (!started)
-            qWarning() << "Could not start:" << executable;
-        return started;
+        qWarning() << "No supported application found for:" << id
+                   << "Tried:" << candidates;
+        return false;
     }
 };
 

@@ -19,7 +19,8 @@ Vesper is a native Linux application that hosts its own desktop-style environmen
 - [x] Browse folders and files inside the Vesper data directory
 - [x] Create folders, rename items and delete files / empty folders
 - [ ] Move and copy files
-- [ ] Notes autosave, multiple notes and search
+- [x] Notes autosave with atomic writes
+- [ ] Multiple notes and search
 - [x] Window minimize, maximize, restore and task switching
 - [ ] Launcher search, favourites, pinned and recent apps
 - [x] Persist appearance accent preference between launches

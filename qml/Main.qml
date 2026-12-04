@@ -616,10 +616,28 @@ ApplicationWindow {
     Component {
         id: notesComponent
         ColumnLayout {
+            id: notesView
             anchors.fill: parent
             anchors.margins: 16
             spacing: 10
-            property string statusText: "Notes are saved in your Vesper app data."
+            property string statusText: "Autosave is on · notes stay on this device."
+            property bool hasUnsavedChanges: false
+
+            Timer {
+                id: notesSaveTimer
+                interval: 700
+                repeat: false
+                onTriggered: {
+                    const saved = vesper.saveNotes(notesInput.text)
+                    notesView.hasUnsavedChanges = !saved
+                    notesView.statusText = saved ? "All changes saved." : "Couldn't save · check Vesper's data folder permissions."
+                }
+            }
+
+            Component.onDestruction: {
+                if (hasUnsavedChanges)
+                    vesper.saveNotes(notesInput.text)
+            }
 
             Label {
                 text: "Quick notes"
@@ -632,6 +650,11 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 text: vesper.loadNotes()
+                onTextChanged: {
+                    notesView.hasUnsavedChanges = true
+                    notesView.statusText = "Unsaved changes · saving shortly…"
+                    notesSaveTimer.restart()
+                }
                 placeholderText: "Write something..."
                 color: "#e1eaf3"
                 placeholderTextColor: "#72869b"
@@ -654,9 +677,10 @@ ApplicationWindow {
                 Button {
                     text: "Save notes"
                     onClicked: {
-                        parent.parent.statusText = vesper.saveNotes(notesInput.text)
-                            ? "Saved to Vesper."
-                            : "Could not save notes."
+                        notesSaveTimer.stop()
+                        const saved = vesper.saveNotes(notesInput.text)
+                        notesView.hasUnsavedChanges = !saved
+                        notesView.statusText = saved ? "All changes saved." : "Couldn't save notes."
                     }
                     contentItem: Text {
                         text: parent.text
@@ -940,7 +964,7 @@ ApplicationWindow {
                 font.letterSpacing: 3
             }
             Label {
-                text: "Version 0.5.0 · Application preview"
+                text: "Version 0.6.0 · Application preview"
                 color: root.accentColor
                 font.pixelSize: 11
             }

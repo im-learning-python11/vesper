@@ -24,7 +24,8 @@ ApplicationWindow {
         { id: "files", title: "Files", glyph: "▤", subtitle: "Your Vesper folders" },
         { id: "notes", title: "Notes", glyph: "✎", subtitle: "A simple private notepad" },
         { id: "settings", title: "Settings", glyph: "⚙", subtitle: "Make Vesper yours" },
-        { id: "about", title: "About Vesper", glyph: "◈", subtitle: "System information" }
+        { id: "about", title: "About Vesper", glyph: "◈", subtitle: "System information" },
+        { id: "arcade", title: "Arcade", glyph: "▣", subtitle: "Small games made for Vesper" }
     ]
 
     ListModel { id: windowsModel }
@@ -364,6 +365,7 @@ ApplicationWindow {
                 sourceComponent: appId === "files" ? filesComponent
                                : appId === "notes" ? notesComponent
                                : appId === "settings" ? settingsComponent
+                               : appId === "arcade" ? arcadeComponent
                                : aboutComponent
             }
 

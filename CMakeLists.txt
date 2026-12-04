@@ -28,3 +28,7 @@ target_link_libraries(vesper PRIVATE
 install(TARGETS vesper
     RUNTIME DESTINATION bin
 )
+
+install(FILES packaging/vesper.desktop
+    DESTINATION share/applications
+)

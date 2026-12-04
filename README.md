@@ -14,7 +14,8 @@ The Qt 6 / Qt Quick application currently includes:
 - A searchable launcher for built-in Vesper apps
 - Draggable and resizable in-app windows with minimize, maximize and restore controls
 - Dock task buttons for restoring and switching between open apps
-- Vesper Arcade with Rune Grove (resource gathering), Vesper Siege (round-based objective strategy) and Vesper Wilds (fantasy gathering, crafting and trading)\n- A built-in file manager for browsing Vesper's private folders, creating folders, renaming items and deleting files or empty folders
+- Vesper Arcade with Rune Grove (resource gathering), Vesper Siege (round-based objective strategy) and Vesper Wilds (fantasy gathering, crafting and trading)
+- A built-in file manager for browsing Vesper's private folders, creating folders, renaming items and deleting files or empty folders
 - A Vesper data directory with its own Documents, Downloads and Pictures folders
 - A Notes app with automatic, atomic saves to Vesper's private application data directory
 - Appearance settings whose accent colour is saved and restored between launches

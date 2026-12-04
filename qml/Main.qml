@@ -768,7 +768,7 @@ ApplicationWindow {
                 font.letterSpacing: 3
             }
             Label {
-                text: "Version 0.4.0 · Application preview"
+                text: "Version 0.5.0 · Application preview"
                 color: root.accentColor
                 font.pixelSize: 11
             }
@@ -950,7 +950,7 @@ ApplicationWindow {
         anchors.bottom: parent.bottom
         anchors.rightMargin: 16
         anchors.bottomMargin: 7
-        text: "VESPER 0.4.0  ·  APP PREVIEW"
+        text: "VESPER 0.5.0  ·  APP PREVIEW"
         color: "#64788d"
         font.pixelSize: 9
         font.letterSpacing: 1

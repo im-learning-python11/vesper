@@ -15,7 +15,7 @@ ApplicationWindow {
 
     property bool launcherOpen: false
     property string searchText: ""
-    property string accentColor: "#8eb5d8"
+    property string accentColor: vesper.accentColor
     property string currentTime: Qt.formatDateTime(new Date(), "hh:mm")
     property string currentDate: Qt.formatDateTime(new Date(), "ddd, d MMM yyyy")
     property int windowStack: 1
@@ -328,66 +328,223 @@ ApplicationWindow {
     Component {
         id: filesComponent
         ColumnLayout {
+            id: filesView
             anchors.fill: parent
-            anchors.margins: 20
-            spacing: 12
+            anchors.margins: 16
+            spacing: 10
+            property string currentPath: vesper.dataDirectory
+            property string selectedPath: ""
+            property string selectedName: ""
+            property string message: "Your files stay inside Vesper's private data folder."
+            property string nameEntry: ""
+            property int refreshToken: 0
+            property bool confirmDelete: false
+            property var entries: {
+                refreshToken
+                return vesper.listDirectory(currentPath)
+            }
+
             Label {
-                text: "Your Vesper space"
+                text: "Files"
                 color: "#e5edf5"
                 font.pixelSize: 19
                 font.weight: Font.Medium
             }
-            Label {
-                text: "These folders belong to Vesper and are stored separately from your desktop files."
-                color: "#91a2b5"
-                font.pixelSize: 11
-                wrapMode: Text.WordWrap
+            RowLayout {
                 Layout.fillWidth: true
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                height: 38
-                radius: 7
-                color: "#202d3b"
-                border.color: "#34495e"
+                spacing: 8
+                Button {
+                    text: "‹ Up"
+                    enabled: filesView.currentPath !== vesper.dataDirectory
+                    onClicked: {
+                        filesView.currentPath = vesper.parentDirectory(filesView.currentPath)
+                        filesView.selectedPath = ""
+                        filesView.selectedName = ""
+                        filesView.refreshToken++
+                    }
+                }
                 Label {
-                    anchors.centerIn: parent
-                    text: vesper.dataDirectory
-                    color: "#9fb2c6"
+                    Layout.fillWidth: true
+                    text: filesView.currentPath
+                    color: "#91a6bb"
                     font.pixelSize: 10
                     elide: Text.ElideMiddle
-                    width: parent.width - 20
-                    horizontalAlignment: Text.AlignHCenter
                 }
             }
-            Repeater {
-                model: vesper.folders()
-                delegate: Rectangle {
+            RowLayout {
+                Layout.fillWidth: true
+                TextField {
+                    id: fileNameField
                     Layout.fillWidth: true
-                    height: 48
-                    radius: 8
-                    color: "#202d3b"
-                    border.color: "#34485c"
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 14
-                        anchors.rightMargin: 14
-                        Label { text: "▰"; color: root.accentColor; font.pixelSize: 16 }
-                        Label {
-                            Layout.fillWidth: true
-                            text: modelData
-                            color: "#dce6f0"
-                            font.pixelSize: 12
+                    placeholderText: "Folder name / new name"
+                    text: filesView.nameEntry
+                    onTextChanged: filesView.nameEntry = text
+                    color: "#e5edf5"
+                    placeholderTextColor: "#7f92a6"
+                    background: Rectangle {
+                        radius: 7
+                        color: "#111a24"
+                        border.color: "#34495d"
+                    }
+                }
+                Button {
+                    text: "New folder"
+                    enabled: fileNameField.text.trim().length > 0
+                    onClicked: {
+                        if (vesper.createFolder(filesView.currentPath, fileNameField.text)) {
+                            filesView.message = "Folder created."
+                            filesView.nameEntry = ""
+                            filesView.refreshToken++
+                        } else {
+                            filesView.message = "Couldn't create folder. Check the name or permissions."
                         }
-                        Label { text: "Vesper folder"; color: "#71869b"; font.pixelSize: 10 }
                     }
                 }
             }
-            Item { Layout.fillHeight: true }
-            Label {
-                text: "Files app foundation · folder browsing is being expanded."
-                color: "#6f8499"
-                font.pixelSize: 10
+            RowLayout {
+                Layout.fillWidth: true
+                Button {
+                    text: "Rename"
+                    enabled: filesView.selectedPath.length > 0 && fileNameField.text.trim().length > 0
+                    onClicked: {
+                        if (vesper.renamePath(filesView.selectedPath, fileNameField.text)) {
+                            filesView.message = "Renamed successfully."
+                            filesView.selectedPath = ""
+                            filesView.selectedName = ""
+                            filesView.nameEntry = ""
+                            filesView.refreshToken++
+                        } else {
+                            filesView.message = "Rename failed. The name may already exist."
+                        }
+                    }
+                }
+                Button {
+                    text: filesView.confirmDelete ? "Cancel" : "Delete"
+                    enabled: filesView.selectedPath.length > 0
+                    onClicked: filesView.confirmDelete = !filesView.confirmDelete
+                }
+                {#if false}
+                Item {}
+                {/if}
+                Item { Layout.fillWidth: true }
+                Label {
+                    text: filesView.selectedName.length ? filesView.selectedName : "Nothing selected"
+                    color: "#8297ab"
+                    font.pixelSize: 10
+                    elide: Text.ElideRight
+                }
+            }
+            {#if false}
+            Label { text: "unused" }
+            {/if}
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                radius: 9
+                color: "#111a24"
+                border.color: "#2e4053"
+                clip: true
+                ListView {
+                    id: fileList
+                    anchors.fill: parent
+                    anchors.margins: 5
+                    model: filesView.entries
+                    spacing: 3
+                    clip: true
+                    delegate: Rectangle {
+                        width: fileList.width
+                        height: 48
+                        radius: 7
+                        color: filesView.selectedPath === modelData.path ? "#344b61" : (fileMouse.containsMouse ? "#26384a" : "transparent")
+                        border.color: filesView.selectedPath === modelData.path ? "#59758f" : "transparent"
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 10
+                            spacing: 10
+                            Label {
+                                text: modelData.isDir ? "▰" : "▤"
+                                color: root.accentColor
+                                font.pixelSize: 17
+                            }
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 1
+                                Label {
+                                    text: modelData.name
+                                    color: "#e0e9f2"
+                                    font.pixelSize: 11
+                                    elide: Text.ElideRight
+                                    Layout.fillWidth: true
+                                }
+                                Label {
+                                    text: modelData.isDir ? "Folder" : (modelData.size + " bytes")
+                                    color: "#788da2"
+                                    font.pixelSize: 9
+                                }
+                            }
+                            Label {
+                                text: modelData.modified
+                                color: "#71869b"
+                                font.pixelSize: 9
+                            }
+                        }
+                        MouseArea {
+                            id: fileMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: {
+                                filesView.selectedPath = modelData.path
+                                filesView.selectedName = modelData.name
+                                filesView.nameEntry = modelData.name
+                            }
+                            onDoubleClicked: {
+                                if (modelData.isDir) {
+                                    filesView.currentPath = modelData.path
+                                    filesView.selectedPath = ""
+                                    filesView.selectedName = ""
+                                    filesView.nameEntry = ""
+                                    filesView.refreshToken++
+                                }
+                            }
+                        }
+                    }
+                    Label {
+                        anchors.centerIn: parent
+                        visible: fileList.count === 0
+                        text: "This folder is empty"
+                        color: "#71869b"
+                        font.pixelSize: 11
+                    }
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Label {
+                    Layout.fillWidth: true
+                    text: filesView.message
+                    color: "#8297ab"
+                    font.pixelSize: 10
+                    elide: Text.ElideRight
+                }
+                Button {
+                    visible: filesView.confirmDelete
+                    text: "Confirm delete"
+                    enabled: filesView.selectedPath.length > 0
+                    onClicked: {
+                        if (vesper.removePath(filesView.selectedPath)) {
+                            filesView.message = "Item deleted."
+                            filesView.selectedPath = ""
+                            filesView.selectedName = ""
+                            filesView.nameEntry = ""
+                            filesView.confirmDelete = false
+                            filesView.refreshToken++
+                        } else {
+                            filesView.message = "Delete failed. Folders must be empty."
+                            filesView.confirmDelete = false
+                        }
+                    }
+                }
             }
         }
     }
@@ -467,9 +624,11 @@ ApplicationWindow {
                 font.weight: Font.Medium
             }
             Label {
-                text: "Choose the accent used across the Vesper interface."
+                text: "Your choice is saved automatically and restored next time Vesper opens."
                 color: "#91a2b5"
                 font.pixelSize: 11
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
             }
             Repeater {
                 model: [
@@ -479,8 +638,7 @@ ApplicationWindow {
                 ]
                 delegate: Button {
                     Layout.fillWidth: true
-                    text: modelData.name
-                    onClicked: root.accentColor = modelData.color
+                    onClicked: vesper.setAccentColor(modelData.color)
                     contentItem: RowLayout {
                         Label { text: "●"; color: modelData.color; font.pixelSize: 18 }
                         Label {
@@ -498,13 +656,34 @@ ApplicationWindow {
                     background: Rectangle {
                         radius: 8
                         color: parent.hovered ? "#2b3b4c" : "#202d3b"
-                        border.color: "#34495d"
+                        border.color: root.accentColor === modelData.color ? modelData.color : "#34495d"
                     }
                 }
             }
+            Rectangle { Layout.fillWidth: true; height: 1; color: "#34485c" }
+            Label {
+                text: "Vesper data"
+                color: "#e5edf5"
+                font.pixelSize: 13
+                font.weight: Font.Medium
+            }
+            Label {
+                Layout.fillWidth: true
+                text: "Files and notes are stored separately from your host desktop files."
+                color: "#91a2b5"
+                font.pixelSize: 11
+                wrapMode: Text.WordWrap
+            }
+            Label {
+                Layout.fillWidth: true
+                text: vesper.dataDirectory
+                color: "#71869b"
+                font.pixelSize: 10
+                wrapMode: Text.WrapAnywhere
+            }
             Item { Layout.fillHeight: true }
             Label {
-                text: "More system settings will be added as Vesper grows."
+                text: "Theme preference is stored in Vesper's config directory."
                 color: "#6f8499"
                 font.pixelSize: 10
             }
@@ -525,7 +704,7 @@ ApplicationWindow {
                 font.letterSpacing: 3
             }
             Label {
-                text: "Version 0.2.0 · Application preview"
+                text: "Version 0.3.0 · Application preview"
                 color: root.accentColor
                 font.pixelSize: 11
             }
@@ -679,7 +858,7 @@ ApplicationWindow {
         anchors.bottom: parent.bottom
         anchors.rightMargin: 16
         anchors.bottomMargin: 7
-        text: "VESPER 0.2.0  ·  APP PREVIEW"
+        text: "VESPER 0.3.0  ·  APP PREVIEW"
         color: "#64788d"
         font.pixelSize: 9
         font.letterSpacing: 1

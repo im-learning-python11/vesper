@@ -115,7 +115,7 @@ public:
         if (!info.exists())
             return false;
         if (info.isDir())
-            return QDir().rmdir(target); // Only remove empty folders.
+            return QDir().rmdir(target);
         return QFile::remove(target);
     }
 
@@ -173,8 +173,6 @@ private:
         if (!isWithinData(clean))
             return {};
 
-        // Reject symlinks in every existing path component to prevent the
-        // in-app file manager escaping its private Vesper data directory.
         const QString relative = QDir(m_dataDirectory).relativeFilePath(clean);
         QString cursor = m_dataDirectory;
         if (relative == QStringLiteral("."))
@@ -212,7 +210,8 @@ int main(int argc, char *argv[]) {
         Qt::QueuedConnection
     );
 
-    engine.load(QUrl(QStringLiteral("qrc:/qt/qml/Vesper/Main.qml")));
+    // qt_add_qml_module preserves the source-relative "qml/" directory.
+    engine.load(QUrl(QStringLiteral("qrc:/qt/qml/Vesper/qml/Main.qml")));
     return app.exec();
 }
 

@@ -16,6 +16,7 @@ qt_add_executable(vesper
 qt_add_qml_module(vesper
     URI Vesper
     VERSION 1.0
+    RESOURCE_PREFIX "/"
     QML_FILES
         qml/Main.qml
 )

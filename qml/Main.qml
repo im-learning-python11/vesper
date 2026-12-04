@@ -336,7 +336,6 @@ ApplicationWindow {
             property string selectedPath: ""
             property string selectedName: ""
             property string message: "Your files stay inside Vesper's private data folder."
-            property string nameEntry: ""
             property int refreshToken: 0
             property bool confirmDelete: false
             property var entries: {
@@ -377,8 +376,6 @@ ApplicationWindow {
                     id: fileNameField
                     Layout.fillWidth: true
                     placeholderText: "Folder name / new name"
-                    text: filesView.nameEntry
-                    onTextChanged: filesView.nameEntry = text
                     color: "#e5edf5"
                     placeholderTextColor: "#7f92a6"
                     background: Rectangle {
@@ -393,7 +390,6 @@ ApplicationWindow {
                     onClicked: {
                         if (vesper.createFolder(filesView.currentPath, fileNameField.text)) {
                             filesView.message = "Folder created."
-                            filesView.nameEntry = ""
                             filesView.refreshToken++
                         } else {
                             filesView.message = "Couldn't create folder. Check the name or permissions."
@@ -411,7 +407,7 @@ ApplicationWindow {
                             filesView.message = "Renamed successfully."
                             filesView.selectedPath = ""
                             filesView.selectedName = ""
-                            filesView.nameEntry = ""
+                            fileNameField.clear()
                             filesView.refreshToken++
                         } else {
                             filesView.message = "Rename failed. The name may already exist."
@@ -423,9 +419,6 @@ ApplicationWindow {
                     enabled: filesView.selectedPath.length > 0
                     onClicked: filesView.confirmDelete = !filesView.confirmDelete
                 }
-                {#if false}
-                Item {}
-                {/if}
                 Item { Layout.fillWidth: true }
                 Label {
                     text: filesView.selectedName.length ? filesView.selectedName : "Nothing selected"
@@ -434,9 +427,6 @@ ApplicationWindow {
                     elide: Text.ElideRight
                 }
             }
-            {#if false}
-            Label { text: "unused" }
-            {/if}
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
@@ -496,14 +486,14 @@ ApplicationWindow {
                             onClicked: {
                                 filesView.selectedPath = modelData.path
                                 filesView.selectedName = modelData.name
-                                filesView.nameEntry = modelData.name
+                                fileNameField.text = modelData.name
                             }
                             onDoubleClicked: {
                                 if (modelData.isDir) {
                                     filesView.currentPath = modelData.path
                                     filesView.selectedPath = ""
                                     filesView.selectedName = ""
-                                    filesView.nameEntry = ""
+                                    fileNameField.clear()
                                     filesView.refreshToken++
                                 }
                             }

@@ -32,6 +32,7 @@ ApplicationWindow {
     function openApp(id) {
         for (var i = 0; i < windowsModel.count; ++i) {
             if (windowsModel.get(i).appId === id) {
+                windowsModel.setProperty(i, "minimized", false)
                 windowsModel.setProperty(i, "stackOrder", ++windowStack)
                 return
             }
@@ -45,10 +46,44 @@ ApplicationWindow {
             appTitle: appInfo.title,
             windowX: 190 + offset,
             windowY: 112 + offset,
+            windowWidth: id === "notes" ? 610 : 540,
+            windowHeight: id === "notes" ? 470 : 390,
+            restoreX: 190 + offset,
+            restoreY: 112 + offset,
+            restoreWidth: id === "notes" ? 610 : 540,
+            restoreHeight: id === "notes" ? 470 : 390,
+            minimized: false,
+            maximized: false,
             stackOrder: ++windowStack
         })
         launcherOpen = false
         searchText = ""
+    }
+
+    function minimizeWindow(itemIndex) {
+        windowsModel.setProperty(itemIndex, "minimized", true)
+    }
+
+    function toggleMaximize(itemIndex) {
+        var item = windowsModel.get(itemIndex)
+        if (!item.maximized) {
+            windowsModel.setProperty(itemIndex, "restoreX", item.windowX)
+            windowsModel.setProperty(itemIndex, "restoreY", item.windowY)
+            windowsModel.setProperty(itemIndex, "restoreWidth", item.windowWidth)
+            windowsModel.setProperty(itemIndex, "restoreHeight", item.windowHeight)
+            windowsModel.setProperty(itemIndex, "windowX", 0)
+            windowsModel.setProperty(itemIndex, "windowY", panel.height)
+            windowsModel.setProperty(itemIndex, "windowWidth", root.width)
+            windowsModel.setProperty(itemIndex, "windowHeight", root.height - panel.height - 90)
+            windowsModel.setProperty(itemIndex, "maximized", true)
+        } else {
+            windowsModel.setProperty(itemIndex, "windowX", item.restoreX)
+            windowsModel.setProperty(itemIndex, "windowY", item.restoreY)
+            windowsModel.setProperty(itemIndex, "windowWidth", item.restoreWidth)
+            windowsModel.setProperty(itemIndex, "windowHeight", item.restoreHeight)
+            windowsModel.setProperty(itemIndex, "maximized", false)
+        }
+        windowsModel.setProperty(itemIndex, "stackOrder", ++windowStack)
     }
 
     Timer {
@@ -221,8 +256,9 @@ ApplicationWindow {
             id: frame
             x: windowX
             y: windowY
-            width: appId === "notes" ? 610 : 540
-            height: appId === "notes" ? 470 : 390
+            width: windowWidth
+            height: windowHeight
+            visible: !minimized
             z: stackOrder
             radius: 13
             color: "#f018232f"
@@ -257,9 +293,35 @@ ApplicationWindow {
                         font.weight: Font.Medium
                     }
                     ToolButton {
+                        text: "—"
+                        font.pixelSize: 16
+                        palette.buttonText: "#aebdcb"
+                        ToolTip.visible: hovered
+                        ToolTip.text: "Minimize"
+                        onClicked: root.minimizeWindow(index)
+                        background: Rectangle {
+                            radius: 7
+                            color: parent.hovered ? "#34495d" : "transparent"
+                        }
+                    }
+                    ToolButton {
+                        text: maximized ? "❐" : "□"
+                        font.pixelSize: 13
+                        palette.buttonText: "#aebdcb"
+                        ToolTip.visible: hovered
+                        ToolTip.text: maximized ? "Restore" : "Maximize"
+                        onClicked: root.toggleMaximize(index)
+                        background: Rectangle {
+                            radius: 7
+                            color: parent.hovered ? "#34495d" : "transparent"
+                        }
+                    }
+                    ToolButton {
                         text: "×"
                         font.pixelSize: 19
                         palette.buttonText: "#aebdcb"
+                        ToolTip.visible: hovered
+                        ToolTip.text: "Close"
                         onClicked: windowsModel.remove(index)
                         background: Rectangle {
                             radius: 7
@@ -270,7 +332,7 @@ ApplicationWindow {
 
                 MouseArea {
                     anchors.fill: parent
-                    anchors.rightMargin: 48
+                    anchors.rightMargin: 132
                     property point pressOffset
                     onPressed: {
                         pressOffset = Qt.point(mouse.x, mouse.y)
@@ -278,8 +340,14 @@ ApplicationWindow {
                     }
                     onPositionChanged: {
                         if (pressed) {
+                            if (maximized) {
+                                root.toggleMaximize(index)
+                                pressOffset = Qt.point(mouse.x, mouse.y)
+                            }
                             frame.x = Math.max(0, Math.min(root.width - 120, frame.x + mouse.x - pressOffset.x))
                             frame.y = Math.max(panel.height, Math.min(root.height - 100, frame.y + mouse.y - pressOffset.y))
+                            windowsModel.setProperty(index, "windowX", frame.x)
+                            windowsModel.setProperty(index, "windowY", frame.y)
                             pressOffset = Qt.point(mouse.x, mouse.y)
                         }
                     }
@@ -318,6 +386,10 @@ ApplicationWindow {
                         if (pressed) {
                             frame.width = Math.max(380, startWidth + mouse.x)
                             frame.height = Math.max(280, startHeight + mouse.y)
+                            windowsModel.setProperty(index, "windowWidth", frame.width)
+                            windowsModel.setProperty(index, "windowHeight", frame.height)
+                            windowsModel.setProperty(index, "restoreWidth", frame.width)
+                            windowsModel.setProperty(index, "restoreHeight", frame.height)
                         }
                     }
                 }
@@ -694,7 +766,7 @@ ApplicationWindow {
                 font.letterSpacing: 3
             }
             Label {
-                text: "Version 0.3.0 · Application preview"
+                text: "Version 0.4.0 · Application preview"
                 color: root.accentColor
                 font.pixelSize: 11
             }
@@ -747,6 +819,34 @@ ApplicationWindow {
                     background: Rectangle {
                         radius: 10
                         color: parent.down ? "#43566b" : (parent.hovered ? "#34475b" : "transparent")
+                    }
+                }
+            }
+            Rectangle {
+                visible: windowsModel.count > 0
+                width: windowsModel.count > 0 ? 1 : 0
+                height: 30
+                anchors.verticalCenter: parent.verticalCenter
+                color: "#465a6e"
+            }
+            Repeater {
+                model: windowsModel
+                delegate: ToolButton {
+                    width: Math.max(76, Math.min(112, implicitWidth + 18))
+                    height: 42
+                    text: appTitle
+                    font.pixelSize: 10
+                    palette.buttonText: root.accentColor
+                    ToolTip.visible: hovered
+                    ToolTip.text: minimized ? appTitle + " (minimized)" : appTitle
+                    onClicked: {
+                        windowsModel.setProperty(index, "minimized", false)
+                        windowsModel.setProperty(index, "stackOrder", ++root.windowStack)
+                    }
+                    background: Rectangle {
+                        radius: 9
+                        color: parent.down ? "#43566b" : (parent.hovered ? "#34475b" : (minimized ? "transparent" : "#26384a"))
+                        border.color: minimized ? "transparent" : "#435b72"
                     }
                 }
             }
@@ -848,7 +948,7 @@ ApplicationWindow {
         anchors.bottom: parent.bottom
         anchors.rightMargin: 16
         anchors.bottomMargin: 7
-        text: "VESPER 0.3.0  ·  APP PREVIEW"
+        text: "VESPER 0.4.0  ·  APP PREVIEW"
         color: "#64788d"
         font.pixelSize: 9
         font.letterSpacing: 1

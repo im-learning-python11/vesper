@@ -210,8 +210,8 @@ int main(int argc, char *argv[]) {
         Qt::QueuedConnection
     );
 
-    // qt_add_qml_module preserves the source-relative "qml/" directory.
-    engine.load(QUrl(QStringLiteral("qrc:/qt/qml/Vesper/qml/Main.qml")));
+    // CMake pins the QML module resource prefix to "/" for Qt 6.4 compatibility.
+    engine.load(QUrl(QStringLiteral("qrc:/Vesper/qml/Main.qml")));
     return app.exec();
 }
 

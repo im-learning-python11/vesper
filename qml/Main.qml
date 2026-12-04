@@ -814,7 +814,7 @@ ApplicationWindow {
                     Rectangle { anchors.fill: parent; radius: 9; color: "#142330"; border.color: "#34495d" }
                     ColumnLayout {
                         anchors.fill: parent; anchors.margins: 16; spacing: 10
-                        Label { text: "RUNE GROVE"; color: "#e5edf5"; font.pixelSize: 21; font.font.letterSpacing: 2 }
+                        Label { text: "RUNE GROVE"; color: "#e5edf5"; font.pixelSize: 21; font.letterSpacing: 2 }
                         Label { text: "Gather resources, earn XP and build your stockpile."; color: "#91a6bb"; font.pixelSize: 10 }
                         Label { text: "Level " + (Math.floor(runeGame.xp / 25) + 1) + "   ·   " + runeGame.xp + " XP"; color: root.accentColor; font.pixelSize: 12 }
                         GridLayout {
@@ -867,7 +867,7 @@ ApplicationWindow {
                             Layout.fillWidth: true; Layout.fillHeight: true; radius: 8; color: "#101b26"; border.color: "#2e4356"
                             ColumnLayout {
                                 anchors.centerIn: parent; spacing: 8
-                                Label { Layout.alignment: Qt.AlignHCenter; text: "◇  DATA CORE  ◇"; color: root.accentColor; font.pixelSize: 21; font.weight: Font.DemiBold; letterSpacing: 2 }
+                                Label { Layout.alignment: Qt.AlignHCenter; text: "◇  DATA CORE  ◇"; color: root.accentColor; font.pixelSize: 21; font.weight: Font.DemiBold; font.letterSpacing: 2 }
                                 Label { Layout.alignment: Qt.AlignHCenter; text: "Objective: " + siegeGame.objective; color: "#e0e9f2"; font.pixelSize: 12 }
                                 Label { Layout.alignment: Qt.AlignHCenter; text: siegeGame.side + "  ·  Ability energy: " + siegeGame.energy; color: "#91a6bb"; font.pixelSize: 10 }
                                 RowLayout {

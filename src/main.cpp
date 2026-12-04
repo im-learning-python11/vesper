@@ -7,6 +7,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QSettings>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <QStringList>
 #include <QTextStream>
@@ -126,12 +127,17 @@ public:
     }
 
     Q_INVOKABLE bool saveNotes(const QString &text) const {
-        QFile file(m_dataDirectory + QStringLiteral("/notes.txt"));
-        if (!file.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate))
+        QSaveFile file(m_dataDirectory + QStringLiteral("/notes.txt"));
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
             return false;
         QTextStream stream(&file);
         stream << text;
-        return stream.status() == QTextStream::Ok;
+        stream.flush();
+        if (stream.status() != QTextStream::Ok) {
+            file.cancelWriting();
+            return false;
+        }
+        return file.commit();
     }
 
 signals:

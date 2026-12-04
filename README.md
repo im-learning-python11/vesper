@@ -1,31 +1,35 @@
 # Vesper
 
-Vesper is a native Linux desktop shell project, built for CachyOS first.
+Vesper is a native Linux desktop-shell project, built for CachyOS first.
 
-The first milestone is a usable, polished desktop application that can run on an existing Linux session. It is **not yet a replacement Wayland compositor** and will not replace KDE until the compositor, session management, recovery path, and daily-use applications are mature.
+The current milestone is a polished desktop application that runs inside an existing Linux session. It is **not yet a replacement Wayland compositor or a daily-driver desktop environment**. KDE must remain installed as the working desktop and recovery option while Vesper is developed.
 
 ## Current status
 
-**Early foundation — not daily-driver ready yet.**
+**Early prototype — build and runtime testing still required.**
 
-The initial implementation targets Qt 6 / Qt Quick and focuses on:
-- A consistent dark, blue-grey desktop surface
-- A responsive top panel and application launcher
-- A workspace for opening and managing Vesper app windows
-- Safe launching of installed host applications as an initial compatibility layer
-- A build and test path suitable for CachyOS / Arch Linux
+The first Qt 6 / Qt Quick implementation includes:
+- A dark blue-grey desktop surface
+- A top panel with a live clock and status indicator
+- A searchable application launcher
+- A bottom dock
+- Launch buttons for common installed Linux applications
 
-## Build (CachyOS / Arch)
+For now, launched applications run as normal host applications in the existing desktop session. Vesper does not yet manage their windows.
 
-Install the build dependencies:
+## Build on CachyOS / Arch Linux
+
+Install dependencies:
 
 ```sh
 sudo pacman -S --needed git cmake ninja base-devel qt6-base qt6-declarative qt6-wayland
 ```
 
-Build:
+Clone and build:
 
 ```sh
+git clone https://github.com/im-learning-python11/vesper.git
+cd vesper
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
@@ -36,10 +40,12 @@ Run:
 ./build/vesper
 ```
 
-## Safety while developing
+The launcher currently has shortcuts for Dolphin, Konsole, the default browser, System Settings, and VSCodium. Missing applications are reported in the launcher rather than crashing Vesper.
 
-Keep your existing desktop environment installed. Do not configure Vesper as your login session or remove KDE. Until Vesper has a tested session manager, compositor, and recovery path, run it as an application inside your current session.
+## Important
 
-## Project direction
+Do not remove KDE, replace your login session, or rely on Vesper for essential work yet. Keep using it as an application until the compositor, window management, hardware controls, session handling, and recovery path are implemented and tested.
+
+## Roadmap
 
 See [ROADMAP.md](ROADMAP.md) for the staged plan and [CONTRIBUTING.md](CONTRIBUTING.md) for development rules.

@@ -197,7 +197,7 @@ private:
 int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("Vesper"));
-    QGuiApplication::setApplicationVersion(QStringLiteral("0.6.0"));
+    QGuiApplication::setApplicationVersion(QStringLiteral("0.6.1"));
     QGuiApplication::setOrganizationName(QStringLiteral("Vesper"));
 
     VesperBridge bridge;

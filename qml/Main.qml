@@ -390,6 +390,7 @@ ApplicationWindow {
                     onClicked: {
                         if (vesper.createFolder(filesView.currentPath, fileNameField.text)) {
                             filesView.message = "Folder created."
+                            fileNameField.clear()
                             filesView.refreshToken++
                         } else {
                             filesView.message = "Couldn't create folder. Check the name or permissions."
@@ -526,7 +527,6 @@ ApplicationWindow {
                             filesView.message = "Item deleted."
                             filesView.selectedPath = ""
                             filesView.selectedName = ""
-                            filesView.nameEntry = ""
                             filesView.confirmDelete = false
                             filesView.refreshToken++
                         } else {

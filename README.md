@@ -1,28 +1,30 @@
 # Vesper
 
-Vesper is a native Linux desktop-shell project, built for CachyOS first.
+Vesper is a native Linux application that provides its own desktop-style workspace. It runs **inside a normal application window** on your existing Linux desktop.
 
-The current milestone is a polished desktop application that runs inside an existing Linux session. It is **not yet a replacement Wayland compositor or a daily-driver desktop environment**. KDE must remain installed as the working desktop and recovery option while Vesper is developed.
+Vesper is not an ISO, a separate bootable operating system, a virtual machine, or a replacement desktop session. You launch it like any other app, use its own built-in interface and apps, then close it to return to your normal desktop.
 
 ## Current status
 
-**Early prototype — build and runtime testing still required.**
+**Early application prototype — build and runtime testing required.**
 
-The first Qt 6 / Qt Quick implementation includes:
-- A dark blue-grey desktop surface
-- A top panel with a live clock and status indicator
-- A searchable application launcher
-- A bottom dock
-- Launch buttons for common installed Linux applications
+The Qt 6 / Qt Quick application currently includes:
+- A resizable application window (it does not take over your desktop session)
+- A dark blue-grey workspace, top panel, clock and dock
+- A searchable launcher for built-in Vesper apps
+- Draggable and resizable in-app windows
+- A Vesper Files foundation with its own Documents, Downloads and Pictures folders
+- A Notes app that saves to Vesper's private application data directory
+- Basic appearance settings and an About screen
 
-For now, launched applications run as normal host applications in the existing desktop session. Vesper does not yet manage their windows.
+Built-in Vesper apps run inside Vesper's window. They are not separate host desktop applications. Vesper's data is stored under the platform's standard per-user application-data location.
 
 ## Build on CachyOS / Arch Linux
 
 Install dependencies:
 
 ```sh
-sudo pacman -S --needed git cmake ninja base-devel qt6-base qt6-declarative qt6-wayland
+sudo pacman -S --needed git cmake ninja base-devel qt6-base qt6-declarative
 ```
 
 Clone and build:
@@ -40,12 +42,18 @@ Run:
 ./build/vesper
 ```
 
-The launcher currently has shortcuts for Dolphin, Konsole, the default browser, System Settings, and VSCodium. Missing applications are reported in the launcher rather than crashing Vesper.
+To install it locally:
 
-## Important
+```sh
+sudo cmake --install build
+```
 
-Do not remove KDE, replace your login session, or rely on Vesper for essential work yet. Keep using it as an application until the compositor, window management, hardware controls, session handling, and recovery path are implemented and tested.
+The desktop entry is installed to the standard applications menu location.
 
-## Roadmap
+## Project direction
+
+Vesper is an **OS-like application environment**: a dedicated workspace, internal app windows, built-in apps, app-specific data and eventually a controlled app runtime. It should feel coherent and self-contained without pretending to be a second kernel or a virtual machine.
+
+The host desktop remains responsible for hardware, drivers, networking and the actual Linux session. Vesper must never disable or replace the user's existing desktop to run.
 
 See [ROADMAP.md](ROADMAP.md) for the staged plan and [CONTRIBUTING.md](CONTRIBUTING.md) for development rules.

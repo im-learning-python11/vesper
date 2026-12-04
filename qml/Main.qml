@@ -964,7 +964,7 @@ ApplicationWindow {
                 font.letterSpacing: 3
             }
             Label {
-                text: "Version 0.6.0 · Application preview"
+                text: "Version 0.6.1 · Application preview"
                 color: root.accentColor
                 font.pixelSize: 11
             }

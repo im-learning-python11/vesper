@@ -344,10 +344,10 @@ ApplicationWindow {
                                 root.toggleMaximize(index)
                                 pressOffset = Qt.point(mouse.x, mouse.y)
                             }
-                            frame.x = Math.max(0, Math.min(root.width - 120, frame.x + mouse.x - pressOffset.x))
-                            frame.y = Math.max(panel.height, Math.min(root.height - 100, frame.y + mouse.y - pressOffset.y))
-                            windowsModel.setProperty(index, "windowX", frame.x)
-                            windowsModel.setProperty(index, "windowY", frame.y)
+                            var nextX = Math.max(0, Math.min(root.width - 120, frame.x + mouse.x - pressOffset.x))
+                            var nextY = Math.max(panel.height, Math.min(root.height - 100, frame.y + mouse.y - pressOffset.y))
+                            windowsModel.setProperty(index, "windowX", nextX)
+                            windowsModel.setProperty(index, "windowY", nextY)
                             pressOffset = Qt.point(mouse.x, mouse.y)
                         }
                     }
@@ -384,12 +384,12 @@ ApplicationWindow {
                     }
                     onPositionChanged: {
                         if (pressed) {
-                            frame.width = Math.max(380, startWidth + mouse.x)
-                            frame.height = Math.max(280, startHeight + mouse.y)
-                            windowsModel.setProperty(index, "windowWidth", frame.width)
-                            windowsModel.setProperty(index, "windowHeight", frame.height)
-                            windowsModel.setProperty(index, "restoreWidth", frame.width)
-                            windowsModel.setProperty(index, "restoreHeight", frame.height)
+                            var nextWidth = Math.max(380, startWidth + mouse.x)
+                            var nextHeight = Math.max(280, startHeight + mouse.y)
+                            windowsModel.setProperty(index, "windowWidth", nextWidth)
+                            windowsModel.setProperty(index, "windowHeight", nextHeight)
+                            windowsModel.setProperty(index, "restoreWidth", nextWidth)
+                            windowsModel.setProperty(index, "restoreHeight", nextHeight)
                         }
                     }
                 }

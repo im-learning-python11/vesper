@@ -51,6 +51,14 @@ public:
         emit settingsChanged();
     }
 
+    Q_INVOKABLE QString parentDirectory(const QString &path) const {
+        const QString safe = safePath(path);
+        if (safe.isEmpty() || safe == m_dataDirectory)
+            return m_dataDirectory;
+        const QString parent = QFileInfo(safe).dir().absolutePath();
+        return isWithinData(parent) ? parent : m_dataDirectory;
+    }
+
     Q_INVOKABLE QVariantList listDirectory(const QString &path) const {
         QVariantList entries;
         const QString safe = safePath(path);

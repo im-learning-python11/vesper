@@ -1,67 +1,57 @@
-#include <QDesktopServices>
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
-#include <QProcess>
 #include <QStandardPaths>
 #include <QStringList>
-#include <QUrl>
+#include <QTextStream>
 #include <QObject>
-#include <QDebug>
 
 class VesperBridge final : public QObject {
     Q_OBJECT
+    Q_PROPERTY(QString dataDirectory READ dataDirectory CONSTANT)
 
 public:
-    using QObject::QObject;
-
-    Q_INVOKABLE bool launchApp(const QString &id) const {
-        if (id == QStringLiteral("browser")) {
-            return QDesktopServices::openUrl(QUrl(QStringLiteral("https://duckduckgo.com")));
-        }
-
-        QStringList candidates;
-        if (id == QStringLiteral("files")) {
-            candidates = {QStringLiteral("dolphin"), QStringLiteral("thunar"),
-                          QStringLiteral("nautilus"), QStringLiteral("pcmanfm")};
-        } else if (id == QStringLiteral("terminal")) {
-            candidates = {QStringLiteral("konsole"), QStringLiteral("kitty"),
-                          QStringLiteral("foot"), QStringLiteral("xfce4-terminal"),
-                          QStringLiteral("xterm")};
-        } else if (id == QStringLiteral("settings")) {
-            candidates = {QStringLiteral("systemsettings"),
-                          QStringLiteral("gnome-control-center"),
-                          QStringLiteral("xfce4-settings-manager")};
-        } else if (id == QStringLiteral("editor")) {
-            candidates = {QStringLiteral("codium"), QStringLiteral("code"),
-                          QStringLiteral("kate"), QStringLiteral("kwrite"),
-                          QStringLiteral("mousepad")};
-        } else {
-            qWarning() << "Unknown Vesper app id:" << id;
-            return false;
-        }
-
-        for (const QString &candidate : candidates) {
-            const QString executable = QStandardPaths::findExecutable(candidate);
-            if (executable.isEmpty())
-                continue;
-
-            if (QProcess::startDetached(executable, {}))
-                return true;
-
-            qWarning() << "Found but could not start:" << executable;
-        }
-
-        qWarning() << "No supported application found for:" << id
-                   << "Tried:" << candidates;
-        return false;
+    explicit VesperBridge(QObject *parent = nullptr) : QObject(parent) {
+        m_dataDirectory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+        QDir().mkpath(m_dataDirectory + QStringLiteral("/Documents"));
+        QDir().mkpath(m_dataDirectory + QStringLiteral("/Downloads"));
+        QDir().mkpath(m_dataDirectory + QStringLiteral("/Pictures"));
     }
+
+    QString dataDirectory() const { return m_dataDirectory; }
+
+    Q_INVOKABLE QStringList folders() const {
+        return QDir(m_dataDirectory).entryList(
+            QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
+    }
+
+    Q_INVOKABLE QString loadNotes() const {
+        QFile file(m_dataDirectory + QStringLiteral("/notes.txt"));
+        if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+            return {};
+        return QString::fromUtf8(file.readAll());
+    }
+
+    Q_INVOKABLE bool saveNotes(const QString &text) const {
+        QFile file(m_dataDirectory + QStringLiteral("/notes.txt"));
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate))
+            return false;
+        QTextStream stream(&file);
+        stream << text;
+        return stream.status() == QTextStream::Ok;
+    }
+
+private:
+    QString m_dataDirectory;
 };
 
 int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("Vesper"));
-    QGuiApplication::setApplicationVersion(QStringLiteral("0.1.0"));
+    QGuiApplication::setApplicationVersion(QStringLiteral("0.2.0"));
     QGuiApplication::setOrganizationName(QStringLiteral("Vesper"));
 
     VesperBridge bridge;
@@ -76,7 +66,9 @@ int main(int argc, char *argv[]) {
         Qt::QueuedConnection
     );
 
-    engine.loadFromModule("Vesper", "Main");
+    // loadFromModule() was added after Qt 6.4; this resource URL keeps the
+    // application compatible with the Qt 6.4 toolchain used by Ubuntu CI.
+    engine.load(QUrl(QStringLiteral("qrc:/qt/qml/Vesper/Main.qml")));
     return app.exec();
 }
 

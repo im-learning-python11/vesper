@@ -1,47 +1,59 @@
 # Vesper roadmap
 
-Vesper is being built in stages. The existing CachyOS desktop remains the recovery environment until the later stages are genuinely stable.
+Vesper is a native Linux application that hosts its own desktop-style environment. It is launched and closed like a normal app; it does not boot another kernel, create a VM, or replace the host desktop session.
 
-## Stage 0 — Application shell (current)
+## Stage 0 — Self-contained application shell
 - [x] Native Qt 6 application foundation
-- [x] Desktop surface, top panel, dock, launcher
-- [x] Launch a small allowlist of installed Linux applications
+- [x] Windowed app launch (not forced fullscreen)
+- [x] Desktop surface, top panel, clock, dock and app launcher
+- [x] Built-in app windows rendered inside Vesper
+- [x] Draggable and resizable in-app windows
+- [x] Private Vesper application-data directory
+- [x] Notes app with persistent storage
+- [x] Basic Files, Settings and About apps
 - [ ] Build and run on a clean CachyOS installation
 - [ ] Keyboard navigation, focus states, accessibility and scaling pass
-- [ ] Settings persistence and graceful error reporting
+- [ ] Automated QML and application tests
 
-## Stage 1 — Daily-use shell
-- [ ] Real installed-app discovery from XDG desktop entries
-- [ ] Search, favourites, pinned apps and recent apps
-- [ ] Configurable panel, dock and workspace
-- [ ] Notifications and system status integration
-- [ ] File picker and file manager integration
-- [ ] Audio, network, Bluetooth, display, power and session controls
-- [ ] Reliable settings storage and migration
-- [ ] Automated tests and crash reporting that respects user privacy
+## Stage 1 — Usable Vesper workspace
+- [ ] Real file browsing inside the Vesper data directory
+- [ ] File creation, rename, move, copy and delete
+- [ ] Notes autosave, multiple notes and search
+- [ ] Window minimize, maximize, restore and task switching
+- [ ] Launcher search, favourites, pinned and recent apps
+- [ ] Persistent themes, layout and user preferences
+- [ ] Notifications and an in-app status centre
+- [ ] Import/export controls for user data
 
-## Stage 2 — Window and workspace management
-- [ ] Proper application-window inventory and activation
-- [ ] Multiple workspaces
-- [ ] Move, resize, minimize, maximize and restore windows
-- [ ] Consistent shortcuts and task switching
-- [ ] Wayland-first integration, with X11 compatibility where practical
+## Stage 2 — Vesper app platform
+- [ ] Defined internal app API and app manifest format
+- [ ] App registry and install/uninstall flow
+- [ ] Per-app data directories and permissions
+- [ ] Controlled file, clipboard and notification access
+- [ ] Built-in browser and terminal integrations
+- [ ] App crash isolation and recovery
+- [ ] Versioned app settings and migration
 
-## Stage 3 — Vesper session
-- [ ] A separately selectable Wayland compositor/session
-- [ ] Login manager integration only after recovery testing
-- [ ] Lock screen, logout, restart and shutdown flows
-- [ ] Accessibility and input-method support
-- [ ] Hardware testing on the target laptop
-- [ ] Documented fallback to the existing desktop
+## Stage 3 — OS-like experience
+- [ ] First-run setup and Vesper user profile
+- [ ] Lock screen and session-like app lifecycle
+- [ ] Theme engine with importable visual themes
+- [ ] Update checker and safe in-app updater
+- [ ] Backup, restore and export of Vesper data
+- [ ] Accessibility, input methods and multi-monitor testing
 
 ## Stage 4 — Release engineering
 - [ ] Reproducible release builds with GitHub Actions
 - [ ] Signed release artifacts and published checksums
-- [ ] Update checker and staged, rollback-capable updater
-- [ ] Versioned configuration migrations
+- [ ] Automatic update checks with user approval
+- [ ] Rollback-capable application updates
+- [ ] Versioned configuration and data migrations
 - [ ] Release notes and a documented support policy
 
-## Daily-driver gate
+## Safety and compatibility rules
 
-Vesper should not replace the existing desktop session until core hardware controls, app launching, window management, notifications, lock/unlock, suspend/resume, multi-monitor behaviour, accessibility, and recovery have all been tested repeatedly on real hardware.
+- Vesper always runs as an ordinary user application.
+- Vesper must not replace, disable or modify the host desktop session.
+- Vesper data stays in its own application-data directory unless the user explicitly imports or exports files.
+- Host integration must be opt-in and clearly explained.
+- A failed Vesper launch or update must never prevent the user from accessing their normal desktop.

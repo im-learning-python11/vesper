@@ -6,7 +6,7 @@ Vesper is not an ISO, a separate bootable operating system, a virtual machine, o
 
 ## Current status
 
-**Early application prototype — Vesper 0.4.0 adds internal window controls and task switching.**
+**Early application prototype — Vesper 0.5.0 adds a built-in arcade with three original mini-games.**
 
 The Qt 6 / Qt Quick application currently includes:
 - A resizable application window (it does not take over your desktop session)
@@ -14,7 +14,7 @@ The Qt 6 / Qt Quick application currently includes:
 - A searchable launcher for built-in Vesper apps
 - Draggable and resizable in-app windows with minimize, maximize and restore controls
 - Dock task buttons for restoring and switching between open apps
-- A built-in file manager for browsing Vesper's private folders, creating folders, renaming items and deleting files or empty folders
+- Vesper Arcade with Rune Grove (resource gathering), Quickdraw (reaction timing) and Signal Memory (sequence recall)\n- A built-in file manager for browsing Vesper's private folders, creating folders, renaming items and deleting files or empty folders
 - A Vesper data directory with its own Documents, Downloads and Pictures folders
 - A Notes app that saves to Vesper's private application data directory
 - Appearance settings whose accent colour is saved and restored between launches

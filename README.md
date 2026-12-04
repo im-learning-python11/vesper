@@ -6,7 +6,7 @@ Vesper is not an ISO, a separate bootable operating system, a virtual machine, o
 
 ## Current status
 
-**Early application prototype — Vesper 0.6.0 expands the built-in arcade with three original games.**
+**Early application prototype — Vesper 0.6.0 is an early, actively developed application preview.**
 
 The Qt 6 / Qt Quick application currently includes:
 - A resizable application window (it does not take over your desktop session)
@@ -16,11 +16,17 @@ The Qt 6 / Qt Quick application currently includes:
 - Dock task buttons for restoring and switching between open apps
 - Vesper Arcade with Rune Grove (resource gathering), Vesper Siege (round-based objective strategy) and Vesper Wilds (fantasy gathering, crafting and trading)\n- A built-in file manager for browsing Vesper's private folders, creating folders, renaming items and deleting files or empty folders
 - A Vesper data directory with its own Documents, Downloads and Pictures folders
-- A Notes app that saves to Vesper's private application data directory
+- A Notes app with automatic, atomic saves to Vesper's private application data directory
 - Appearance settings whose accent colour is saved and restored between launches
 - An About screen
 
 Built-in Vesper apps run inside Vesper's window. They are not separate host desktop applications. Vesper's data is stored under the platform's standard per-user application-data location.
+
+## First launch
+
+Open the **Vesper** app from your applications menu, or run `./build/vesper` from the project directory. Open the launcher from the Vesper button in the top panel or the **Open Vesper** button on the welcome screen. Choose an app from the launcher or dock. Close Vesper like any other desktop application to return to your normal desktop.
+
+Vesper is still an early preview. The built-in games are small single-player prototypes, not full replacements for RuneScape, Rainbow Six Siege or Albion Online. Game progress currently resets when the app closes. The Files app only manages Vesper's private data folder; it does not browse your home directory.
 
 ## Build on CachyOS / Arch Linux
 

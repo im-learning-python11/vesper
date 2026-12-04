@@ -230,13 +230,6 @@ ApplicationWindow {
             border.width: 1
             clip: true
 
-            MouseArea {
-                anchors.fill: parent
-                onPressed: windowsModel.setProperty(index, "stackOrder", ++root.windowStack)
-                acceptedButtons: Qt.LeftButton
-                propagateComposedEvents: true
-            }
-
             Rectangle {
                 id: titleBar
                 anchors.top: parent.top

@@ -1,0 +1,7 @@
+/build/
+/cmake-build-*/
+/.cache/
+*.user
+*.qmlc
+*.jsc
+.DS_Store

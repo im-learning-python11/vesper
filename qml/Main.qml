@@ -754,6 +754,178 @@ ApplicationWindow {
         }
     }
 
+
+    Component {
+        id: arcadeComponent
+        Item {
+            id: arcadeView
+            anchors.fill: parent
+            property int selectedGame: 0
+            Rectangle { anchors.fill: parent; color: "#101a24" }
+            ColumnLayout {
+                anchors.fill: parent; anchors.margins: 12; spacing: 8
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label { text: "VESPER ARCADE"; color: "#e5edf5"; font.pixelSize: 17; font.weight: Font.DemiBold; font.letterSpacing: 1 }
+                    Item { Layout.fillWidth: true }
+                    Label { text: "THREE WORLDS · ONE APP"; color: "#8297ab"; font.pixelSize: 9 }
+                }
+                RowLayout {
+                    Layout.fillWidth: true; spacing: 6
+                    Repeater {
+                        model: ["Rune Grove", "Vesper Siege", "Vesper Wilds"]
+                        delegate: Button {
+                            Layout.fillWidth: true; text: modelData
+                            onClicked: arcadeView.selectedGame = index
+                            background: Rectangle { radius: 7; color: arcadeView.selectedGame === index ? "#344b61" : "#1b2936"; border.color: arcadeView.selectedGame === index ? root.accentColor : "#34495d" }
+                            contentItem: Text { text: parent.text; color: "#e5edf5"; font.pixelSize: 10; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+                        }
+                    }
+                }
+                Item {
+                    id: runeGame
+                    Layout.fillWidth: true; Layout.fillHeight: true; visible: arcadeView.selectedGame === 0
+                    property int wood: 0; property int ore: 0; property int fish: 0; property int xp: 0
+                    property string status: "Pick a resource to start."
+                    Rectangle { anchors.fill: parent; radius: 9; color: "#142330"; border.color: "#34495d" }
+                    ColumnLayout {
+                        anchors.fill: parent; anchors.margins: 16; spacing: 10
+                        Label { text: "RUNE GROVE"; color: "#e5edf5"; font.pixelSize: 21; font.letterSpacing: 2 }
+                        Label { text: "Gather resources, earn XP and build your stockpile."; color: "#91a6bb"; font.pixelSize: 10 }
+                        Label { text: "Level " + (Math.floor(runeGame.xp / 25) + 1) + "   ·   " + runeGame.xp + " XP"; color: root.accentColor; font.pixelSize: 12 }
+                        GridLayout {
+                            Layout.fillWidth: true; columns: 3; columnSpacing: 8
+                            Repeater {
+                                model: ["Wood", "Ore", "Fish"]
+                                delegate: Button {
+                                    Layout.fillWidth: true; Layout.preferredHeight: 80; text: modelData + "\nGather"
+                                    onClicked: { if (index === 0) runeGame.wood++; else if (index === 1) runeGame.ore++; else runeGame.fish++; runeGame.xp += 5; runeGame.status = "Collected " + modelData + ". +5 XP"; }
+                                }
+                            }
+                        }
+                        Rectangle {
+                            Layout.fillWidth: true; Layout.fillHeight: true; radius: 8; color: "#101b26"; border.color: "#2e4356"
+                            ColumnLayout {
+                                anchors.fill: parent; anchors.margins: 12
+                                Label { text: "YOUR PACK"; color: "#8297ab"; font.pixelSize: 9; font.letterSpacing: 1 }
+                                Label { text: "Wood: " + runeGame.wood + "   Ore: " + runeGame.ore + "   Fish: " + runeGame.fish; color: "#e0e9f2"; font.pixelSize: 12 }
+                                Label { text: runeGame.status; color: root.accentColor; font.pixelSize: 10 }
+                            }
+                        }
+                    }
+                }
+                Item {
+                    id: siegeGame
+                    Layout.fillWidth: true; Layout.fillHeight: true; visible: arcadeView.selectedGame === 1
+                    property string side: "Attackers"; property int round: 1; property int attackerScore: 0; property int defenderScore: 0; property int energy: 3
+                    property string objective: "Neutral"; property string log: "Choose a role, then secure or protect the data objective."
+                    Rectangle { anchors.fill: parent; radius: 9; color: "#142330"; border.color: "#34495d" }
+                    ColumnLayout {
+                        anchors.fill: parent; anchors.margins: 14; spacing: 8
+                        RowLayout {
+                            Layout.fillWidth: true
+                            ColumnLayout {
+                                Label { text: "VESPER SIEGE"; color: "#e5edf5"; font.pixelSize: 20; font.letterSpacing: 1.5 }
+                                Label { text: "Round-based tactical objective game"; color: "#91a6bb"; font.pixelSize: 10 }
+                            }
+                            Item { Layout.fillWidth: true }
+                            ColumnLayout {
+                                Label { text: "ROUND " + siegeGame.round + " / 5"; color: root.accentColor; font.pixelSize: 11 }
+                                Label { text: siegeGame.attackerScore + " — " + siegeGame.defenderScore; color: "#e5edf5"; font.pixelSize: 16 }
+                            }
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Button { Layout.fillWidth: true; text: "Attackers"; onClicked: { siegeGame.side = "Attackers"; siegeGame.log = "Attacking role selected. Secure the data node."; } }
+                            Button { Layout.fillWidth: true; text: "Defenders"; onClicked: { siegeGame.side = "Defenders"; siegeGame.log = "Defending role selected. Protect the data node."; } }
+                        }
+                        Rectangle {
+                            Layout.fillWidth: true; Layout.fillHeight: true; radius: 8; color: "#101b26"; border.color: "#2e4356"
+                            ColumnLayout {
+                                anchors.centerIn: parent; spacing: 8
+                                Label { Layout.alignment: Qt.AlignHCenter; text: "◇  DATA CORE  ◇"; color: root.accentColor; font.pixelSize: 21; font.weight: Font.DemiBold; letterSpacing: 2 }
+                                Label { Layout.alignment: Qt.AlignHCenter; text: "Objective: " + siegeGame.objective; color: "#e0e9f2"; font.pixelSize: 12 }
+                                Label { Layout.alignment: Qt.AlignHCenter; text: siegeGame.side + "  ·  Ability energy: " + siegeGame.energy; color: "#91a6bb"; font.pixelSize: 10 }
+                                RowLayout {
+                                    Layout.alignment: Qt.AlignHCenter
+                                    Button { text: "Scan"; enabled: siegeGame.energy > 0; onClicked: { siegeGame.energy--; siegeGame.log = "Scan pulse reveals the data node."; } }
+                                    Button { text: "Deploy shield"; enabled: siegeGame.energy > 0 && siegeGame.side === "Defenders"; onClicked: { siegeGame.energy--; siegeGame.objective = "Shielded"; siegeGame.log = "The data core is protected this round."; } }
+                                    Button { text: "Secure core"; enabled: siegeGame.side === "Attackers" && siegeGame.objective !== "Secured"; onClicked: { siegeGame.objective = "Secured"; siegeGame.log = "Objective captured. Attackers win the round."; } }
+                                }
+                                Button {
+                                    text: "Resolve round"
+                                    onClicked: {
+                                        if (siegeGame.objective === "Secured" && siegeGame.side === "Attackers") siegeGame.attackerScore++
+                                        else siegeGame.defenderScore++
+                                        if (siegeGame.round < 5) { siegeGame.round++; siegeGame.energy = 3; siegeGame.objective = "Neutral"; siegeGame.log = "New round. Choose a role and play the objective."; }
+                                        else siegeGame.log = siegeGame.attackerScore === siegeGame.defenderScore ? "Match tied. Restart to play again." : (siegeGame.attackerScore > siegeGame.defenderScore ? "Attackers win the match!" : "Defenders win the match!")
+                                    }
+                                }
+                            }
+                        }
+                        Label { Layout.fillWidth: true; text: siegeGame.log; color: root.accentColor; font.pixelSize: 10; wrapMode: Text.WordWrap }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Item { Layout.fillWidth: true }
+                            Button { text: "Restart match"; onClicked: { siegeGame.round = 1; siegeGame.attackerScore = 0; siegeGame.defenderScore = 0; siegeGame.energy = 3; siegeGame.objective = "Neutral"; siegeGame.log = "Fresh match. Choose your side."; } }
+                        }
+                    }
+                }
+                Item {
+                    id: wildsGame
+                    Layout.fillWidth: true; Layout.fillHeight: true; visible: arcadeView.selectedGame === 2
+                    property int wood: 0; property int ore: 0; property int hide: 0; property int coins: 0; property int crafted: 0
+                    property string status: "Explore the wilds and gather materials."
+                    Rectangle { anchors.fill: parent; radius: 9; color: "#142330"; border.color: "#34495d" }
+                    ColumnLayout {
+                        anchors.fill: parent; anchors.margins: 14; spacing: 8
+                        RowLayout {
+                            Layout.fillWidth: true
+                            ColumnLayout {
+                                Label { text: "VESPER WILDS"; color: "#e5edf5"; font.pixelSize: 20; font.letterSpacing: 1.5 }
+                                Label { text: "Fantasy sandbox: gather, craft and trade."; color: "#91a6bb"; font.pixelSize: 10 }
+                            }
+                            Item { Layout.fillWidth: true }
+                            Label { text: "◈ " + wildsGame.coins + " coins"; color: root.accentColor; font.pixelSize: 12 }
+                        }
+                        GridLayout {
+                            Layout.fillWidth: true; columns: 3; columnSpacing: 7
+                            Repeater {
+                                model: ["Gather wood", "Mine ore", "Collect hide"]
+                                delegate: Button {
+                                    Layout.fillWidth: true; text: modelData
+                                    onClicked: { if (index === 0) wildsGame.wood += 2; else if (index === 1) wildsGame.ore += 2; else wildsGame.hide += 2; wildsGame.status = modelData + ": +2 materials"; }
+                                }
+                            }
+                        }
+                        Rectangle {
+                            Layout.fillWidth: true; Layout.preferredHeight: 70; radius: 8; color: "#101b26"; border.color: "#2e4356"
+                            ColumnLayout {
+                                anchors.fill: parent; anchors.margins: 10
+                                Label { text: "INVENTORY"; color: "#8297ab"; font.pixelSize: 9; font.letterSpacing: 1 }
+                                Label { text: "Wood " + wildsGame.wood + "  ·  Ore " + wildsGame.ore + "  ·  Hide " + wildsGame.hide + "  ·  Gear " + wildsGame.crafted; color: "#e0e9f2"; font.pixelSize: 11 }
+                            }
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Button { Layout.fillWidth: true; text: "Craft gear (2 wood + 2 ore)"; enabled: wildsGame.wood >= 2 && wildsGame.ore >= 2; onClicked: { wildsGame.wood -= 2; wildsGame.ore -= 2; wildsGame.crafted++; wildsGame.status = "Crafted traveller gear."; } }
+                            Button { Layout.fillWidth: true; text: "Sell 2 hide (+8 coins)"; enabled: wildsGame.hide >= 2; onClicked: { wildsGame.hide -= 2; wildsGame.coins += 8; wildsGame.status = "Sold materials at the market."; } }
+                        }
+                        Rectangle {
+                            Layout.fillWidth: true; Layout.fillHeight: true; radius: 8; color: "#101b26"; border.color: "#2e4356"
+                            ColumnLayout {
+                                anchors.fill: parent; anchors.margins: 12
+                                Label { text: "THE FRONTIER"; color: root.accentColor; font.pixelSize: 12; font.weight: Font.DemiBold }
+                                Label { Layout.fillWidth: true; text: "Your camp is growing. Gather materials, craft gear and build your coin pouch. Progress currently lasts for this session."; color: "#c0cedb"; font.pixelSize: 11; wrapMode: Text.WordWrap }
+                                Label { text: wildsGame.status; color: root.accentColor; font.pixelSize: 10 }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     Component {
         id: aboutComponent
         ColumnLayout {

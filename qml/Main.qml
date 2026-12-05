@@ -372,6 +372,10 @@ ApplicationWindow {
                                : ["rune-grove", "siege", "wilds"].includes(appId) ? gameComponent
                                : appId === "system" ? systemComponent
                                : aboutComponent
+                onLoaded: {
+                    if (item && ["rune-grove", "siege", "wilds"].includes(appId))
+                        item.gameId = appId
+                }
             }
 
             Rectangle {
@@ -1056,7 +1060,7 @@ ApplicationWindow {
                 font.letterSpacing: 3
             }
             Label {
-                text: "Version 0.6.1 · Application preview"
+                text: "Version 0.7.0 · Linux workspace"
                 color: root.accentColor
                 font.pixelSize: 11
             }

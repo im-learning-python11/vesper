@@ -41,7 +41,8 @@ Vesper is a native Linux application that hosts its own desktop-style environmen
 
 ## Stage 3 — OS-like experience
 - [ ] Native host integration polish for Arch-based desktops
-- [ ] 3D game runtime and separate game experiences
+- [x] Qt Quick 3D runtime and separate 3D game windows
+- [ ] Expand game worlds, controls, objectives and persistent progress
 - [ ] First-run setup and Vesper user profile
 - [ ] Lock screen and session-like app lifecycle
 - [ ] Theme engine with importable visual themes

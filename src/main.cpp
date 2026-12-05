@@ -7,6 +7,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QSettings>
+#include <QSysInfo>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QStringList>
@@ -20,6 +21,10 @@ class VesperBridge final : public QObject {
     Q_OBJECT
     Q_PROPERTY(QString dataDirectory READ dataDirectory CONSTANT)
     Q_PROPERTY(QString accentColor READ accentColor WRITE setAccentColor NOTIFY settingsChanged)
+    Q_PROPERTY(QString hostProduct READ hostProduct CONSTANT)
+    Q_PROPERTY(QString hostKernel READ hostKernel CONSTANT)
+    Q_PROPERTY(QString hostArchitecture READ hostArchitecture CONSTANT)
+    Q_PROPERTY(QString hostName READ hostName CONSTANT)
 
 public:
     explicit VesperBridge(QObject *parent = nullptr) : QObject(parent) {
@@ -42,6 +47,10 @@ public:
 
     QString dataDirectory() const { return m_dataDirectory; }
     QString accentColor() const { return m_accentColor; }
+    QString hostProduct() const { return QSysInfo::prettyProductName(); }
+    QString hostKernel() const { return QSysInfo::kernelVersion(); }
+    QString hostArchitecture() const { return QSysInfo::currentCpuArchitecture(); }
+    QString hostName() const { return QSysInfo::machineHostName(); }
 
     void setAccentColor(const QString &color) {
         if (!isAllowedAccent(color) || color == m_accentColor)
@@ -195,7 +204,7 @@ private:
 int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("Vesper"));
-    QGuiApplication::setApplicationVersion(QStringLiteral("0.6.1"));
+    QGuiApplication::setApplicationVersion(QStringLiteral("0.7.0"));
     QGuiApplication::setOrganizationName(QStringLiteral("Vesper"));
 
     VesperBridge bridge;

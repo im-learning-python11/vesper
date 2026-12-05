@@ -22,10 +22,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             cmake ninja-build g++ \
-            qt6-base-dev qt6-declarative-dev qt6-declarative-dev-tools \
+            qt6-base-dev qt6-declarative-dev qt6-declarative-dev-tools qt6-quick3d-dev \
             qml6-module-qtquick qml6-module-qtquick-controls \
             qml6-module-qtquick-layouts qml6-module-qtquick-window \
-            qml6-module-qtqml-workerscript
+            qml6-module-qtqml-workerscript qml6-module-qtquick3d
 
       - name: Configure
         run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release

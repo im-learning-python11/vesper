@@ -6,12 +6,13 @@ Vesper is not an ISO, a separate bootable operating system, a virtual machine, o
 
 ## Current status
 
-**Early application prototype — Vesper 0.6.0 is an early, actively developed application preview.**
+**Early application prototype — Vesper 0.7.0 is an early, actively developed application preview.**
 
 The Qt 6 / Qt Quick application currently includes:
 - A resizable application window (it does not take over your desktop session)
 - A dark blue-grey workspace, top panel, clock and dock
 - A searchable launcher for built-in Vesper apps
+- A System app that reports the actual Linux distribution, kernel, CPU architecture and host name
 - Draggable and resizable in-app windows with minimize, maximize and restore controls
 - Dock task buttons for restoring and switching between open apps
 - Vesper Arcade with Rune Grove (resource gathering), Vesper Siege (round-based objective strategy) and Vesper Wilds (fantasy gathering, crafting and trading)
@@ -25,7 +26,7 @@ Built-in Vesper apps run inside Vesper's window. They are not separate host desk
 
 ## First launch
 
-Open the **Vesper** app from your applications menu, or run `./build/vesper` from the project directory. Open the launcher from the Vesper button in the top panel or the **Open Vesper** button on the welcome screen. Choose an app from the launcher or dock. Close Vesper like any other desktop application to return to your normal desktop.
+Open the **Vesper** app from your applications menu, or run `./build/vesper` from the project directory. Open the launcher from the Vesper button in the top panel or the **Open Vesper** button on the welcome screen. The welcome action disappears as soon as the launcher opens. Choose an app from the launcher or dock. Close Vesper like any other desktop application to return to your normal desktop.
 
 Vesper is still an early preview. The built-in games are small single-player prototypes, not full replacements for RuneScape, Rainbow Six Siege or Albion Online. Game progress currently resets when the app closes. The Files app only manages Vesper's private data folder; it does not browse your home directory.
 

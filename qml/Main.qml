@@ -24,7 +24,8 @@ ApplicationWindow {
         { id: "files", title: "Files", glyph: "▤", subtitle: "Your Vesper folders" },
         { id: "notes", title: "Notes", glyph: "✎", subtitle: "A simple private notepad" },
         { id: "settings", title: "Settings", glyph: "⚙", subtitle: "Make Vesper yours" },
-        { id: "about", title: "About Vesper", glyph: "◈", subtitle: "System information" },
+        { id: "about", title: "About Vesper", glyph: "◈", subtitle: "About this workspace" },
+        { id: "system", title: "System", glyph: "⌘", subtitle: "Your Linux host and runtime" },
         { id: "arcade", title: "Arcade", glyph: "▣", subtitle: "Small games made for Vesper" }
     ]
 
@@ -197,7 +198,7 @@ ApplicationWindow {
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -24
         spacing: 10
-        visible: windowsModel.count === 0
+        visible: windowsModel.count === 0 && !root.launcherOpen
 
         Label {
             Layout.alignment: Qt.AlignHCenter
@@ -366,6 +367,7 @@ ApplicationWindow {
                                : appId === "notes" ? notesComponent
                                : appId === "settings" ? settingsComponent
                                : appId === "arcade" ? arcadeComponent
+                               : appId === "system" ? systemComponent
                                : aboutComponent
             }
 
@@ -951,6 +953,49 @@ ApplicationWindow {
     }
 
     Component {
+        id: systemComponent
+        Flickable {
+            anchors.fill: parent
+            contentHeight: systemColumn.implicitHeight + 32
+            clip: true
+            ColumnLayout {
+                id: systemColumn
+                width: parent.width - 32
+                x: 16
+                y: 16
+                spacing: 12
+                Label { text: "Linux host"; color: "#e5edf5"; font.pixelSize: 20; font.weight: Font.Medium }
+                Label { text: "Vesper runs as a normal application on top of your existing Linux installation."; color: "#91a2b5"; font.pixelSize: 11; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+                Repeater {
+                    model: [
+                        { label: "Distribution", value: vesper.hostProduct },
+                        { label: "Kernel", value: vesper.hostKernel },
+                        { label: "Architecture", value: vesper.hostArchitecture },
+                        { label: "Host name", value: vesper.hostName },
+                        { label: "Vesper data", value: vesper.dataDirectory }
+                    ]
+                    delegate: Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 58
+                        radius: 8
+                        color: "#172330"
+                        border.color: "#304457"
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: 10
+                            spacing: 3
+                            Label { text: modelData.label.toUpperCase(); color: "#71879c"; font.pixelSize: 9; font.letterSpacing: 1 }
+                            Label { text: modelData.value; color: "#e0e9f2"; font.pixelSize: 11; elide: Text.ElideMiddle; Layout.fillWidth: true }
+                        }
+                    }
+                }
+                Label { text: "Host-managed"; color: root.accentColor; font.pixelSize: 11; font.weight: Font.DemiBold }
+                Label { text: "Your Linux desktop, drivers, networking, packages and system services remain managed by your host OS. Vesper does not replace or interfere with them."; color: "#91a2b5"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.fillWidth: true }
+            }
+        }
+    }
+
+    Component {
         id: aboutComponent
         ColumnLayout {
             anchors.fill: parent
@@ -1146,7 +1191,7 @@ ApplicationWindow {
         anchors.bottom: parent.bottom
         anchors.rightMargin: 16
         anchors.bottomMargin: 7
-        text: "VESPER 0.5.0  ·  APP PREVIEW"
+        text: "VESPER 0.7.0  ·  LINUX WORKSPACE"
         color: "#64788d"
         font.pixelSize: 9
         font.letterSpacing: 1
